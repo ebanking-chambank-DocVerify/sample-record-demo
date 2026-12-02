@@ -43,19 +43,17 @@ document.querySelector('form').addEventListener('submit', async e => {
         const record = data[0];
 
         const fields = [
-            ['CIF NAME', record.reference_number],
-            ['ACCOUNT NUMBER', record.sample_name],
-            ['CURRENCY', record.sample_record_id],
-            ['STATUS', record.sample_category],
-            ['STATEMENT BRANCH', record.sample_status],
-            ['ACCOUNT BRANCH', record.sample_location],
-            ['STATEMENT TOTAL CREDIT', record.sample_value],
-            ['STATEMENT TOTAL DEBIT', record.sample_issue_date],
-            ['STATEMENT BALANCE', record.sample_start_date],
-            ['STATEMENT ISSUE DATE', record.sample_end_date]
-            ['STATEMENT FROM DATE', record.sample_end_date]
-            ['STATEMENT TO DATE', record.sample_end_date]
-        ];
+    ['SAMPLE REFERENCE', record.reference_number],
+    ['SAMPLE NAME', record.sample_name],
+    ['SAMPLE RECORD ID', record.sample_record_id],
+    ['CATEGORY', record.sample_category],
+    ['STATUS', record.sample_status],
+    ['LOCATION', record.sample_location],
+    ['VALUE', record.sample_value],
+    ['ISSUE DATE', record.sample_issue_date],
+    ['START DATE', record.sample_start_date],
+    ['END DATE', record.sample_end_date]
+];
 
         document.getElementById('main').classList.add('checked');
 
