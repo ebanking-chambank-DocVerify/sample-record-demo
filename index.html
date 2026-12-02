@@ -1,96 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo Database Test</title>
-</head>
-<body>
-<h2>DEMONSTRATION - FICTIONAL SAMPLE DATA ONLY</h2>
-
-<input id="reference" value="DEMO-001">
-<button onclick="checkRecord()">Check</button>
-
-<div id="result"></div>
-
-<script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample record lookup</title><style>*{box-sizing:border-box}body{margin:0;font-family:'Times New Roman',serif;background:#fff;color:#222}header{height:24px;background:#90171a}aside{position:sticky;top:0;background:#ffffff;border-bottom:0;text-align:center;padding:10px;font:bold 14px "Times New Roman",serif;z-index:3}main{max-width:600px;margin:auto;min-height:90vh;position:relative;padding-top:29vh}main.checked{padding-top:24px}.shape{position:absolute;background:#e7e7e9;clip-path:polygon(50% 0,65% 15%,85% 15%,85% 35%,100% 50%,85% 65%,85% 85%,65% 85%,50% 100%,35% 85%,15% 85%,15% 65%,0 50%,15% 35%,15% 15%,35% 15%);z-index:-1}main{isolation:isolate}.a{width:45%;aspect-ratio:1;right:0;top:43%}.b{width:30%;aspect-ratio:1;left:0;top:64%}.c{width:33%;aspect-ratio:1;right:12%;top:85%}form{width:85%;margin:auto}input,button{width:100%;height:clamp(46px,11.5vw,70px);border-radius:0;font-family:inherit;font-size:clamp(17px,4.2vw,26px)}input{border:1px solid #9d1c23;padding:0 12px;background:#fff}button{margin-top:5vw;background:#a91c24;color:white;border:0;cursor:pointer}table{width:97%;margin:8vw auto 24px;border-collapse:collapse;background:#ffffff70;table-layout:fixed}td,th{border-top:1px solid #222;border-bottom:1px solid #222;padding:10px 5px;font-size:clamp(12px,3.2vw,19px)}table{border:1px solid #222}th{text-align:right;color:#c52222;width:59%}td{overflow-wrap:anywhere}#message{text-align:center;padding:12px} [hidden]{display:none!important}html,body,body *{font-family:"Times New Roman",Times,serif!important}html,body{max-width:100%;overflow-x:hidden}img{max-width:100%;height:auto}</style>
+<header></header>
+<div style="text-align:center;padding:20px 0;">
+    <img src="logo.png" alt="DUMMY BNK" style="display:block;width:60%;max-width:220px;height:auto;margin:0 auto;">
+</div>
+<aside></aside><main id="main"><div class="shape a"></div><div class="shape b"></div><div class="shape c"></div><form id="form"><input id="qr" aria-label="Sample reference" placeholder="Please Enter QR Code :" required><button>Check</button></form><p id="message" role="status"></p><table id="results" hidden><tbody></tbody></table></main><script>
 const url = "https://fdiswrdyltjvasruyqdt.supabase.co";
 const key = "sb_publishable_rKwmeOtMAbr8tyDbW2LJkg_osQR3U1Q";
-const params = new URLSearchParams(window.location.search);
-document.getElementById("reference").value =
-    params.get("qr") || "DEMO-001";
-async function checkRecord() {
-    const reference = document.getElementById("reference").value.trim();
-    const result = document.getElementById("result");
 
-    result.textContent = "Checking...";
+const q = document.getElementById('qr');
+const r = document.getElementById('results');
+const m = document.getElementById('message');
+
+q.value = new URLSearchParams(location.search).get('qr') || '';
+
+document.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    r.hidden = true;
+    m.textContent = 'Checking sample record...';
 
     try {
         const response = await fetch(
-            url + "/rest/v1/demo_records?select=*&reference_number=eq."
-            + encodeURIComponent(reference),
+            url + '/rest/v1/demo_records?select=*&is_demo=eq.true&reference_number=eq.'
+            + encodeURIComponent(q.value.trim()),
             {
                 headers: {
-                    "apikey": key
+                    apikey: key
                 }
             }
         );
 
         if (!response.ok) {
-            throw new Error("HTTP " + response.status);
+            throw new Error('Database connection error');
         }
 
         const data = await response.json();
 
         if (!data.length) {
-    result.textContent = "No fictional record found.";
-    return;
-}
+            m.textContent = 'No fictional record found.';
+            return;
+        }
 
-const record = data[0];
+        const record = data[0];
 
-const fields = [
-    ["Reference number", record.reference_number],
-    ["Sample name", record.sample_name],
-    ["Record ID", record.sample_record_id],
-    ["Category", record.sample_category],
-    ["Status", record.sample_status],
-    ["Location", record.sample_location],
-    ["Sample value", record.sample_value],
-    ["Issue date", record.sample_issue_date],
-    ["Start date", record.sample_start_date],
-    ["End date", record.sample_end_date]
-];
+        const fields = [
+            ['SAMPLE REFERENCE', record.reference_number],
+            ['SAMPLE NAME', record.sample_name],
+            ['SAMPLE RECORD ID', record.sample_record_id],
+            ['CATEGORY', record.sample_category],
+            ['SAMPLE STATUS', record.sample_status],
+            ['SAMPLE LOCATION', record.sample_location],
+            ['SAMPLE VALUE', record.sample_value],
+            ['ISSUE DATE', record.sample_issue_date],
+            ['START DATE', record.sample_start_date],
+            ['END DATE', record.sample_end_date]
+        ];
 
-const table = document.createElement("table");
+        document.getElementById('main').classList.add('checked');
 
-table.style.width = "100%";
-table.style.borderCollapse = "collapse";
-table.style.marginTop = "20px";
+        m.textContent = 'FICTIONAL SAMPLE RECORD';
 
-fields.forEach(([label, value]) => {
-    const row = table.insertRow();
-    const name = row.insertCell();
-    const info = row.insertCell();
+        r.tBodies[0].replaceChildren();
 
-    name.textContent = label;
-    info.textContent = value ?? "-";
+        fields.forEach(([label, value]) => {
+            const row = r.tBodies[0].insertRow();
 
-    name.style.fontWeight = "bold";
+            row.insertCell().textContent = value ?? '-';
 
-    [name, info].forEach(cell => {
-        cell.style.border = "1px solid #999";
-        cell.style.padding = "10px";
-        cell.style.overflowWrap = "anywhere";
-    });
-});
+            const th = document.createElement('th');
+            th.scope = 'row';
+            th.textContent = ':' + label;
+            row.append(th);
+        });
 
-result.replaceChildren(table);
+        r.hidden = false;
 
     } catch (error) {
-        result.textContent = error.message;
+        m.textContent = 'Unable to retrieve sample record.';
     }
-}
-</script>
-</body>
-</html>
+});
+</script></html>
