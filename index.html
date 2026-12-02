@@ -76,8 +76,9 @@ document.querySelector('form').addEventListener('submit', async e => {
 
         r.hidden = false;
 
-    } catch (error) {
-        m.textContent = 'Unable to retrieve sample record.';
-    }
+   } catch (error) {
+    console.error(error);
+    m.textContent = 'Error: ' + error.message;
+}
 });
 </script></html>
