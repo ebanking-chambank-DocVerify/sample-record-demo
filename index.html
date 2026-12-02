@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Database Test</title>
+</head>
+<body>
+<h2>DEMONSTRATION - FICTIONAL SAMPLE DATA ONLY</h2>
+
+<input id="reference" value="DEMO-001">
+<button onclick="checkRecord()">Check</button>
+
+<div id="result"></div>
+
+<script>
+const url = "https://fdiswrdyltjvasruyqdt.supabase.co";
+const key = "sb_publishable_rKwmeOtMAbr8tyDbW2LJkg_osQR3U1Q";
+const params = new URLSearchParams(window.location.search);
+document.getElementById("reference").value =
+    params.get("qr") || "DEMO-001";
+async function checkRecord() {
+    const reference = document.getElementById("reference").value.trim();
+    const result = document.getElementById("result");
+
+    result.textContent = "Checking...";
+
+    try {
+        const response = await fetch(
+            url + "/rest/v1/demo_records?select=*&reference_number=eq."
+            + encodeURIComponent(reference),
+            {
+                headers: {
+                    "apikey": key
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!data.length) {
+    result.textContent = "No fictional record found.";
+    return;
+}
+
+const record = data[0];
+
+const fields = [
+    ["Reference number", record.reference_number],
+    ["Sample name", record.sample_name],
+    ["Record ID", record.sample_record_id],
+    ["Category", record.sample_category],
+    ["Status", record.sample_status],
+    ["Location", record.sample_location],
+    ["Sample value", record.sample_value],
+    ["Issue date", record.sample_issue_date],
+    ["Start date", record.sample_start_date],
+    ["End date", record.sample_end_date]
+];
+
+const table = document.createElement("table");
+
+table.style.width = "100%";
+table.style.borderCollapse = "collapse";
+table.style.marginTop = "20px";
+
+fields.forEach(([label, value]) => {
+    const row = table.insertRow();
+    const name = row.insertCell();
+    const info = row.insertCell();
+
+    name.textContent = label;
+    info.textContent = value ?? "-";
+
+    name.style.fontWeight = "bold";
+
+    [name, info].forEach(cell => {
+        cell.style.border = "1px solid #999";
+        cell.style.padding = "10px";
+        cell.style.overflowWrap = "anywhere";
+    });
+});
+
+result.replaceChildren(table);
+
+    } catch (error) {
+        result.textContent = error.message;
+    }
+}
+</script>
+</body>
+</html>
